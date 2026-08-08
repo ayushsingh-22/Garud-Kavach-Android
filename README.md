@@ -11,8 +11,6 @@
 
 **Garud Kavach** for Android is the native companion to the [Garud Kavach](https://github.com/ayushsingh-22/Garud-Kavach) web platform — a comprehensive security services management system. It ports the same role-based experience (Customer, Guard, HR, Manager, Super Admin, Finance) to a multi-module Jetpack Compose app: service booking with live status tracking, guard duty/SOS controls with background location tracking, live guard maps, payroll and invoicing, audit logs, and an LLM-powered chatbot — all sharing one Kotlin codebase against the same Go backend ([`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server)).
 
-See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) for the full module architecture and build history.
-
 ## ✨ Features
 
 ### 👤 Role-Based Experience (RBAC)
