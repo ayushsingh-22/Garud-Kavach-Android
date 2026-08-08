@@ -1,53 +1,134 @@
 # Garud Kavach — Android
 
-Multi-module native Android app. See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) for the full architecture and phased plan.
+![Security Platform](https://img.shields.io/badge/Security-Platform-blue)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+![Hilt](https://img.shields.io/badge/DI-Hilt-yellow)
+![OSM](https://img.shields.io/badge/Maps-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-## First-time setup
+## 📋 Overview
 
-1. Open this `android/` folder directly in Android Studio (Koala+ recommended, bundles a Gradle/AGP/Kotlin combo compatible with this project).
-2. This repo intentionally does **not** commit `gradlew`, `gradlew.bat`, or `gradle/wrapper/gradle-wrapper.jar` — Android Studio generates these automatically the first time you open/sync the project (or run `gradle wrapper` once if you have a local Gradle install). `gradle/wrapper/gradle-wrapper.properties` already pins the target version (Gradle 8.9) so the generated wrapper resolves correctly.
-3. Create `local.properties` (gitignored) pointing at your Android SDK:
-   ```
+**Garud Kavach** for Android is the native companion to the [Garud Kavach](https://github.com/ayushsingh-22/Garud-Kavach) web platform — a comprehensive security services management system. It ports the same role-based experience (Customer, Guard, HR, Manager, Super Admin, Finance) to a multi-module Jetpack Compose app: service booking with live status tracking, guard duty/SOS controls with background location tracking, live guard maps, payroll and invoicing, audit logs, and an LLM-powered chatbot — all sharing one Kotlin codebase against the same Go backend ([`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server)).
+
+See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) for the full module architecture and build history.
+
+## ✨ Features
+
+### 👤 Role-Based Experience (RBAC)
+- **Super Admin:** System-wide oversight, live guard map, staff management, audit logs, analytics.
+- **Customer:** Book services, track bookings with detailed status views, manage profile, raise queries.
+- **HR:** Guard directory, shift scheduling, leave approvals, payroll processing.
+- **Finance:** Invoicing, expense tracking, revenue/P&L trend charts.
+- **Manager:** Operations overview, guard assignment, day-to-day oversight.
+- **Guard:** Clock in/out, live shift schedule, one-tap SOS, incident reporting with camera capture, background location tracking.
+
+### 🛡️ Guard & Operations Management
+- **Live Tracking:** Real-time guard locations on an interactive map, powered by [osmdroid](https://github.com/osmdroid/osmdroid) + OpenStreetMap tiles — no API key required.
+- **Duty Controls:** Clock in/out, connection status, and a double-tap-confirm SOS flow that mirrors the Guard PWA's safety UX.
+- **Incident Reporting:** In-app camera capture, severity tagging, and offline queueing (Room + WorkManager) so reports sync once connectivity returns.
+- **Guard Directory & Shifts:** Document expiry alerts, assignment status, shift rosters, and leave management.
+
+### 💼 Client Services
+- **Service Booking:** Book guards, transport security, CCTV, etc., with instant cost estimation and add-ons.
+- **Booking Detail View:** Tap any booking to see full status history and details in a bottom sheet.
+- **AI Chatbot:** Markdown-rendered, LLM-powered assistant for guided bookings and support, with session-aware chat history that resets on logout.
+
+### 📊 Analytics & Reporting
+- **Finance Dashboards:** Revenue/expense trend charts (Vico) and P&L summaries.
+- **Audit Logs:** Structured, readable views of every tracked system event across Super Admin, Admin, and Manager roles.
+- **Live Notifications:** FCM push notifications with an in-app notification center.
+
+### 🎨 Design
+- Material 3 theming with full light/dark mode support.
+- Two brand palettes matching the web apps exactly: orange for admin-facing roles (Super Admin, Manager, HR, Finance, Customer), blue for the Guard role — mirroring the separate `Garud-Kavach` and `Garud-Kavach-Guard` web palettes.
+
+## 🧰 Technology Stack
+
+- **UI:** Jetpack Compose, Material 3, Navigation Compose
+- **DI:** Hilt
+- **Networking:** Retrofit, OkHttp, kotlinx.serialization, WebSockets (live tracking, admin events)
+- **Persistence:** Room (offline incident/location queues), DataStore, EncryptedSharedPreferences (JWT storage)
+- **Background work:** WorkManager (offline sync), foreground service (guard location tracking)
+- **Maps:** osmdroid (OpenStreetMap) — no API key required
+- **Media:** CameraX, Coil
+- **Charts:** Vico (Compose-native)
+- **Push:** Firebase Cloud Messaging
+- **Backend:** Go (Golang), PostgreSQL, Redis, WebSockets — see [`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server)
+
+## 🚀 Installation
+
+```bash
+# Clone the Android app
+git clone https://github.com/ayushsingh-22/Garud-Kavach-Android.git
+cd Garud-Kavach-Android
+```
+
+1. Open the cloned folder directly in Android Studio (Koala+ recommended). The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) is committed, so Gradle sync works immediately — no separate wrapper generation step needed.
+2. Create `local.properties` (gitignored) pointing at your Android SDK:
+   ```properties
    sdk.dir=/path/to/Android/sdk
    ```
-4. The app uses the deployed Render backend by default:
+3. The app uses the deployed Render backend by default:
    `https://garud-kavach-server.onrender.com/`
 
-   To use a locally running `Garud-Kavach-Server` from the Android emulator, add this to
-   `local.properties` (which is gitignored):
+   To point at a locally running [`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server) from an emulator, add to `local.properties`:
    ```properties
    GARUD_BACKEND=local
    ```
-   This selects `http://10.0.2.2:8080/`. Set `GARUD_BACKEND=render` or remove the property
-   to return to Render. For a physical device or custom host, `API_BASE_URL` has highest
-   precedence and can be supplied in `local.properties` or as a Gradle project property:
+   This selects `http://10.0.2.2:8080/`. Set `GARUD_BACKEND=render` (or remove the property) to go back to Render. For a physical device or custom host, `API_BASE_URL` takes highest precedence:
    ```properties
    API_BASE_URL=http://192.168.1.10:8080/
    ```
+4. For push notifications, add your own `google-services.json` (Firebase config) to `app/` — gitignored, optional for local development.
+5. Sync Gradle, then run the `app` configuration on a device/emulator running API 26+.
 
-5. Add required secrets/configuration when the corresponding features are enabled:
-   - `MAPS_API_KEY` — Google Maps SDK key (needed from Phase 3 onward)
-   - `google-services.json` — Firebase config for FCM, place in `app/` (needed from Phase 3 onward)
-6. Sync Gradle, then run the `app` configuration on a device/emulator running API 26+.
+No Google Maps API key is required — live tracking runs entirely on osmdroid/OpenStreetMap.
 
-## Module map
+## 📁 Project Structure
 
-See §1 of `IMPLEMENTATION_PLAN.md` for the full rationale. Quick reference:
+```
+android/
+├── app/                      # Application shell, navigation graph, theming entry point
+├── core/
+│   ├── common/               # Dispatchers, Result wrappers
+│   ├── network/              # Retrofit APIs, models, auth interceptor/authenticator, WebSocket clients
+│   ├── auth/                 # SessionManager, SessionState, AuthRepository
+│   ├── database/             # Room (offline incident/location queues), sync workers
+│   ├── designsystem/         # Theme, typography, motion, shared components (GkCard, scaffolds, states)
+│   └── notifications/        # FCM token registration, notification center
+├── feature/
+│   ├── auth/                 # Login, signup, guard login
+│   ├── customer/             # Booking, profile, booking detail
+│   ├── guard/                # Duty controls, SOS, incident reporting, shift schedule
+│   ├── hr/                   # Shifts, payroll, leave management
+│   ├── finance/              # Invoicing, expenses, dashboards
+│   ├── manager/              # Operations navigation
+│   └── superadmin/           # Staff management, system navigation
+├── shared/
+│   ├── chat/                 # LLM chatbot widget + view model
+│   ├── tracking/             # Guard location tracking service, duty/SOS state
+│   ├── guards/                # Guard directory, live map (osmdroid)
+│   ├── queries/               # Client query management
+│   ├── finance/               # Shared finance data/presentation
+│   ├── audit/                 # Audit log viewer
+│   └── overview/              # Cross-role operations overview
+└── gradle/libs.versions.toml # Centralized version catalog
+```
 
-| Module | Depends on | Status |
-|---|---|---|
-| `core:common` | — | Phase 1 |
-| `core:network` | `core:common` | Phase 1 |
-| `core:auth` | `core:network`, `core:common` | Phase 1 |
-| `core:designsystem` | `core:common` | Phase 1 |
-| `core:database` | `core:common` | Stub — Phase 4 |
-| `core:notifications` | `core:network`, `core:auth` | Stub — Phase 3 |
-| `feature:auth` | `core:*` | Phase 1 |
-| `feature:{superadmin,manager,hr,finance,customer,guard}` | `core:*` | Phase 1 shells, data wired in Phase 2 |
-| `shared:chat` | `core:*` | Stub — Phase 4 |
-| `shared:tracking` | `core:*` | Stub — Phase 3 |
-| `app` | everything | Phase 1 |
+## 🔒 Security & Authentication
 
-## Note on `core:auth` / `core:network` split
+- **JWT with auto-refresh:** OkHttp `Authenticator` transparently refreshes access tokens on 401; the session is only cleared on a genuine invalid-refresh-token response (401/403) — transient network errors never force a logout.
+- **Encrypted token storage:** Tokens are stored via `EncryptedSharedPreferences`.
+- **RBAC:** Navigation graph and API access are scoped per role (`Role.CUSTOMER`, `Role.GUARD`, `Role.HR`, `Role.FINANCE`, `Role.MANAGER`, `Role.SUPERADMIN`).
+- **Audit Trails:** All significant admin/manager actions are visible in-app via the Audit Log screens.
 
-To avoid a circular module dependency (`AuthInterceptor` needs the stored token; login/refresh calls need the network client), `TokenManager` (raw token storage via EncryptedSharedPreferences) lives in `core:network`, not `core:auth`, even though the original plan doc groups it under "auth" conceptually. `core:auth` depends on `core:network` and owns everything role/session-related on top of it: `Role`, `Session`, `SessionManager`, `AuthRepository`. Dependency direction stays one-way: `auth → network → common`.
+## 🔜 Related Repositories
+
+- [`Garud-Kavach`](https://github.com/ayushsingh-22/Garud-Kavach) — Admin/customer web dashboard (React)
+- [`Garud-Kavach-Guard`](https://github.com/ayushsingh-22/Garud-Kavach-Guard) — Guard PWA (React)
+- [`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server) — Shared Go backend
+
+## 📝 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
