@@ -11,6 +11,28 @@
 
 **Garud Kavach** for Android is the native companion to the [Garud Kavach](https://github.com/ayushsingh-22/Garud-Kavach) web platform — a comprehensive security services management system. It ports the same role-based experience (Customer, Guard, HR, Manager, Super Admin, Finance) to a multi-module Jetpack Compose app: service booking with live status tracking, guard duty/SOS controls with background location tracking, live guard maps, payroll and invoicing, audit logs, and an LLM-powered chatbot — all sharing one Kotlin codebase against the same Go backend ([`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server)).
 
+### 📱 App Screens
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src="./screenshots/01-superadmin-overview.png" width="100%" alt="Super Admin overview"/><br/><sub><b>Super Admin · Overview</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/02-superadmin-live-map.png" width="100%" alt="Super Admin live guard map"/><br/><sub><b>Super Admin · Live Map</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/03-manager-overview.png" width="100%" alt="Manager operations overview"/><br/><sub><b>Manager · Operations Overview</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="./screenshots/04-manager-audit-logs.png" width="100%" alt="Manager audit logs"/><br/><sub><b>Manager · Audit Logs</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/05-hr-guard-directory.png" width="100%" alt="HR guard directory"/><br/><sub><b>HR · Guard Directory</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/06-hr-payroll.png" width="100%" alt="HR payroll"/><br/><sub><b>HR · Payroll</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="./screenshots/07-finance-dashboard.png" width="100%" alt="Finance dashboard with revenue and P&amp;L charts"/><br/><sub><b>Finance · Dashboard</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/08-customer-new-booking.png" width="100%" alt="Customer service booking"/><br/><sub><b>Customer · Book a Service</b></sub></td>
+    <td align="center" width="33%"><img src="./screenshots/09-customer-my-bookings.png" width="100%" alt="Customer bookings list"/><br/><sub><b>Customer · My Bookings</b></sub></td>
+  </tr>
+</table>
+
+> Guard-role screens are showcased in the [`Garud-Kavach-Guard`](https://github.com/ayushsingh-22/Garud-Kavach-Guard) README.
+
 ## ✨ Features
 
 ### 👤 Role-Based Experience (RBAC)
