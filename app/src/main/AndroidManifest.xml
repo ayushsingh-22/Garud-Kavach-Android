@@ -45,10 +45,19 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.GarudKavach">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Demo links: garudkavach://demo (role picker) or garudkavach://demo/<role>,
+                 e.g. garudkavach://demo/superadmin. See core:network DemoMode. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="garudkavach" android:host="demo" />
             </intent-filter>
         </activity>
     </application>

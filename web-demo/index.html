@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Garud Kavach · Android app demo</title>
+    <meta name="description" content="Interactive browser demo of the Garud Kavach Android app: security operations for Super Admin, Manager, HR, Finance and Customer roles." />
+    <meta property="og:title" content="Garud Kavach · Android app demo" />
+    <meta property="og:description" content="Try the native security-operations app in your browser: live guard map, bookings, payroll, finance and more." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash in dark mode.
+      try {
+        var m = localStorage.getItem('gk-theme') || 'light'
+        if (m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This demo needs JavaScript.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

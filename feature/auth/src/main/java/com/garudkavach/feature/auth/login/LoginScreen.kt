@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -40,6 +44,7 @@ fun LoginRoute(
     onNavigateToSignup: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onNavigateToGuardLogin: () -> Unit,
+    onNavigateToDemo: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -51,6 +56,7 @@ fun LoginRoute(
         onNavigateToSignup = onNavigateToSignup,
         onNavigateToRegister = onNavigateToRegister,
         onNavigateToGuardLogin = onNavigateToGuardLogin,
+        onNavigateToDemo = onNavigateToDemo,
     )
 }
 
@@ -63,13 +69,15 @@ private fun LoginScreen(
     onNavigateToSignup: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onNavigateToGuardLogin: () -> Unit,
+    onNavigateToDemo: () -> Unit,
 ) {
     Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -128,7 +136,15 @@ private fun LoginScreen(
                 }
             }
 
-            HorizontalDivider(Modifier.padding(vertical = 28.dp))
+            OutlinedButton(
+                onClick = onNavigateToDemo,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(52.dp),
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text("Try the demo, no account needed", modifier = Modifier.padding(start = 8.dp))
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 24.dp))
 
             TextButton(onClick = onNavigateToSignup) {
                 Text("New customer or staff member? Sign up")

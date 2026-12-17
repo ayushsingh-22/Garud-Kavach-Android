@@ -3,6 +3,7 @@ package com.garudkavach.core.network.auth
 import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.garudkavach.core.network.demo.DemoMode
 import com.garudkavach.core.network.model.Role
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,8 @@ data class AuthSession(
     val userId: String?,
     val role: Role,
     val accessToken: String,
+    /** True for a locally minted demo session — see [DemoMode]. */
+    val isDemo: Boolean = false,
 )
 
 /**
@@ -77,7 +80,7 @@ class TokenManager @Inject constructor(
     private fun sessionFromToken(token: String): AuthSession? {
         val claims = JwtUtils.decode(token) ?: return null
         val role = claims.role ?: return null
-        return AuthSession(userId = claims.userId, role = role, accessToken = token)
+        return AuthSession(userId = claims.userId, role = role, accessToken = token, isDemo = DemoMode.isDemoToken(token))
     }
 
     private companion object {

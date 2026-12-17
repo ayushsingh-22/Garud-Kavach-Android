@@ -27,7 +27,7 @@ class SessionManager @Inject constructor(
         scope.launch {
             tokenManager.sessionFlow.collect { authSession ->
                 _sessionState.value = authSession
-                    ?.let { SessionState.LoggedIn(userId = it.userId, role = it.role) }
+                    ?.let { SessionState.LoggedIn(userId = it.userId, role = it.role, isDemo = it.isDemo) }
                     ?: SessionState.LoggedOut
             }
         }

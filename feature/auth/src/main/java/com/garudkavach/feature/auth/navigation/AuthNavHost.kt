@@ -1,5 +1,7 @@
 package com.garudkavach.feature.auth.navigation
 
+import androidx.compose.runtime.LaunchedEffect
+import com.garudkavach.feature.auth.demo.DemoPickerRoute
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -19,14 +21,26 @@ import com.garudkavach.feature.auth.unauthorized.UnauthorizedScreen
  * role's nav host.
  */
 @Composable
-fun AuthNavHost(navController: NavHostController = rememberNavController()) {
+fun AuthNavHost(
+    navController: NavHostController = rememberNavController(),
+    demoPickerRequest: Any? = null,
+) {
+    // Each `garudkavach://demo` link without a role (a new, non-null request) opens the picker,
+    // stacked above Login so Back returns to sign-in.
+    LaunchedEffect(demoPickerRequest) {
+        if (demoPickerRequest != null) navController.navigate(AuthDestinations.DEMO) { launchSingleTop = true }
+    }
     NavHost(navController = navController, startDestination = AuthDestinations.LOGIN) {
         composable(AuthDestinations.LOGIN) {
             LoginRoute(
                 onNavigateToSignup = { navController.navigate(AuthDestinations.SIGNUP) },
                 onNavigateToRegister = { navController.navigate(AuthDestinations.REGISTER) },
                 onNavigateToGuardLogin = { navController.navigate(AuthDestinations.GUARD_LOGIN) },
+                onNavigateToDemo = { navController.navigate(AuthDestinations.DEMO) },
             )
+        }
+        composable(AuthDestinations.DEMO) {
+            DemoPickerRoute(onBack = { navController.popBackStack(AuthDestinations.LOGIN, inclusive = false) })
         }
         composable(AuthDestinations.SIGNUP) {
             SignupRoute(

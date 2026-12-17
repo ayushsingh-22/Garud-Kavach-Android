@@ -3,6 +3,7 @@ package com.garudkavach.core.network.ws
 import com.garudkavach.core.network.BuildConfig
 import com.garudkavach.core.network.api.AuthApi
 import com.garudkavach.core.network.auth.TokenManager
+import com.garudkavach.core.network.demo.DemoMode
 import com.garudkavach.core.network.model.RefreshRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -42,12 +43,19 @@ abstract class SocketClientBase(
     private var webSocket: WebSocket? = null
     private var scope: CoroutineScope? = null
     private var reconnectJob: Job? = null
+    private var demoJob: Job? = null
     private var shouldReconnect = false
     private var reconnectAttempt = 0
 
     protected abstract fun path(): String
     protected abstract fun onMessage(text: String)
     protected open fun onConnected() = Unit
+
+    /**
+     * Demo mode (see [DemoMode]): runs instead of opening a real socket, for as long as the
+     * "connection" is up. Subclasses simulate their server pushes here; default does nothing.
+     */
+    protected open suspend fun runDemo() = Unit
 
     /** Starts (or restarts) the connection; safe to call again after [disconnect]. */
     fun connect(scope: CoroutineScope) {
@@ -60,6 +68,8 @@ abstract class SocketClientBase(
     fun disconnect() {
         shouldReconnect = false
         reconnectJob?.cancel()
+        demoJob?.cancel()
+        demoJob = null
         webSocket?.close(1000, "client_disconnect")
         webSocket = null
         _connectionState.value = WsConnectionState.Disconnected(1000, "client_disconnect")
@@ -69,6 +79,12 @@ abstract class SocketClientBase(
 
     private fun openSocket() {
         val token = tokenManager.accessToken
+        if (DemoMode.isDemoToken(token)) {
+            _connectionState.value = WsConnectionState.Connected
+            demoJob?.cancel()
+            demoJob = scope?.launch { runDemo() }
+            return
+        }
         _connectionState.value =
             if (reconnectAttempt == 0) WsConnectionState.Connecting else WsConnectionState.Reconnecting(reconnectAttempt)
 

@@ -11,6 +11,27 @@
 
 **Garud Kavach** for Android is the native companion to the [Garud Kavach](https://github.com/ayushsingh-22/Garud-Kavach) web platform — a comprehensive security services management system. It ports the same role-based experience (Customer, Guard, HR, Manager, Super Admin, Finance) to a multi-module Jetpack Compose app: service booking with live status tracking, guard duty/SOS controls with background location tracking, live guard maps, payroll and invoicing, audit logs, and an LLM-powered chatbot — all sharing one Kotlin codebase against the same Go backend ([`Garud-Kavach-Server`](https://github.com/ayushsingh-22/Garud-Kavach-Server)).
 
+### ▶️ Live Demo — try it in your browser
+
+<p align="center">
+  <a href="https://ayushsingh-22.github.io/Garud-Kavach-Android/">
+    <img src="https://img.shields.io/badge/▶%20Open%20the%20interactive%20demo-GitHub%20Pages-EA580C?style=for-the-badge" alt="Open the interactive demo"/>
+  </a>
+</p>
+
+The link opens an interactive browser version of the app's **demo mode**, with nothing to install and no sign-up. It mirrors the native screens, sample data and flows, so you can explore the app as **Super Admin, Manager, HR, Finance or Customer**:
+
+- Live guard map with moving guards and an active SOS to acknowledge
+- Request approval and auto/manual guard assignment
+- Shift scheduling, leave approvals, and payroll that HR finalizes and Finance pays
+- Revenue/P&L trend chart, invoices and expenses
+- The customer's 3-step booking flow, booking tracking and the AI assistant
+- Light and dark themes, notifications, and an audit log that records every action you take
+
+Jump straight to a screen with links like [`#/superadmin/map`](https://ayushsingh-22.github.io/Garud-Kavach-Android/#/superadmin/map), [`#/hr/payroll`](https://ayushsingh-22.github.io/Garud-Kavach-Android/#/hr/payroll) or [`#/customer/book`](https://ayushsingh-22.github.io/Garud-Kavach-Android/#/customer/book). Everything runs in the browser, and changes reset when you tap **Exit demo**. The source is in [`web-demo/`](./web-demo) (React + Vite + Leaflet) and deploys with [`.github/workflows/web-demo.yml`](./.github/workflows/web-demo.yml).
+
+**In the native app**, the same demo is built in: tap **Try the demo** on the login screen, or open the deep link `garudkavach://demo` (role picker) or `garudkavach://demo/<superadmin|manager|hr|finance|customer>`. It runs entirely on the device with no backend calls, and you can switch roles from the **Viewing as ▾** menu in the demo banner.
+
 ### 📱 App Screens
 
 <table align="center">

@@ -83,6 +83,9 @@ fun LiveMapRoute(
     val offDutyColor = StatusOffDuty.toArgb()
 
     val mapViewRef = remember { mutableStateOf<MapView?>(null) }
+    // Frame the guards once; after that, live updates only move markers so the camera stays
+    // where the user put it (re-animating the camera on every update also janks the UI).
+    val hasFramedGuards = remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -117,12 +120,16 @@ fun LiveMapRoute(
                     mapView.overlays.add(marker)
                 }
 
-                if (positioned.size > 1) {
-                    val box = BoundingBox.fromGeoPoints(ArrayList(positioned.map { GeoPoint(it.lat, it.lng) }))
-                    mapView.zoomToBoundingBox(box, true, 120)
-                } else if (positioned.size == 1) {
-                    mapView.controller.animateTo(GeoPoint(positioned[0].lat, positioned[0].lng))
-                    mapView.controller.setZoom(14.0)
+                if (!hasFramedGuards.value && positioned.isNotEmpty()) {
+                    hasFramedGuards.value = true
+                    if (positioned.size > 1) {
+                        val box = BoundingBox.fromGeoPoints(ArrayList(positioned.map { GeoPoint(it.lat, it.lng) }))
+                        // Before first layout the view has no size to fit into; defer until it does.
+                        mapView.post { mapView.zoomToBoundingBox(box, false, 120) }
+                    } else {
+                        mapView.controller.setZoom(14.0)
+                        mapView.controller.setCenter(GeoPoint(positioned[0].lat, positioned[0].lng))
+                    }
                 }
                 mapView.invalidate()
             },

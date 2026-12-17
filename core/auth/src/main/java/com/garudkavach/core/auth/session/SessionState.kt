@@ -7,5 +7,5 @@ sealed interface SessionState {
     /** Brief, local-only check on app start (no network round trip) before routing decisions. */
     data object Loading : SessionState
     data object LoggedOut : SessionState
-    data class LoggedIn(val userId: String?, val role: Role) : SessionState
+    data class LoggedIn(val userId: String?, val role: Role, val isDemo: Boolean = false) : SessionState
 }

@@ -10,6 +10,7 @@ import com.garudkavach.core.network.api.GuardApi
 import com.garudkavach.core.network.api.GuardManagementApi
 import com.garudkavach.core.network.api.HrApi
 import com.garudkavach.core.network.api.QueryApi
+import com.garudkavach.core.network.demo.DemoInterceptor
 import com.garudkavach.core.network.interceptor.AuthAuthenticator
 import com.garudkavach.core.network.interceptor.AuthInterceptor
 import dagger.Module
@@ -67,8 +68,9 @@ object NetworkModule {
     @Provides
     @Singleton
     @AuthClient
-    fun provideAuthOkHttpClient(logging: HttpLoggingInterceptor): OkHttpClient =
+    fun provideAuthOkHttpClient(logging: HttpLoggingInterceptor, demoInterceptor: DemoInterceptor): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(demoInterceptor) // answers locally during a demo session, else pass-through
             .addInterceptor(logging)
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
@@ -81,8 +83,10 @@ object NetworkModule {
         logging: HttpLoggingInterceptor,
         authInterceptor: AuthInterceptor,
         authAuthenticator: AuthAuthenticator,
+        demoInterceptor: DemoInterceptor,
     ): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(demoInterceptor) // answers locally during a demo session, else pass-through
             .addInterceptor(authInterceptor)
             .authenticator(authAuthenticator)
             .addInterceptor(logging)

@@ -1,5 +1,6 @@
 package com.garudkavach.android.navigation
 
+import com.garudkavach.core.network.model.Role
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.garudkavach.core.auth.repository.AuthRepository
@@ -25,6 +26,9 @@ class RootViewModel @Inject constructor(
 
     val themeMode: StateFlow<GkThemeMode> = themePreferences.themeMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, GkThemeMode.SYSTEM)
+
+    /** Starts or switches a demo session; false if a real account is signed in. */
+    fun startDemo(role: Role): Boolean = authRepository.startDemo(role)
 
     /** Passed down as `onLogout` to every role's NavHost — see RootNavGraph. */
     fun logout() {

@@ -6,4 +6,5 @@ object AuthDestinations {
     const val REGISTER = "auth/register"
     const val GUARD_LOGIN = "auth/guard-login"
     const val UNAUTHORIZED = "auth/unauthorized"
+    const val DEMO = "auth/demo"
 }

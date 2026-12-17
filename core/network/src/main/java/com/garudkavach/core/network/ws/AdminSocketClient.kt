@@ -2,9 +2,11 @@ package com.garudkavach.core.network.ws
 
 import com.garudkavach.core.network.api.AuthApi
 import com.garudkavach.core.network.auth.TokenManager
+import com.garudkavach.core.network.demo.DemoStore
 import com.garudkavach.core.network.di.ApiClient
 import com.garudkavach.core.network.model.GuardLocation
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -27,6 +29,7 @@ class AdminSocketClient @Inject constructor(
     @ApiClient okHttpClient: OkHttpClient,
     tokenManager: TokenManager,
     authApiProvider: Provider<AuthApi>,
+    private val demoStore: DemoStore,
 ) : SocketClientBase(okHttpClient, tokenManager, authApiProvider) {
 
     /** No naming-strategy — the server's WS payloads are camelCase, unlike the REST API. */
@@ -58,6 +61,22 @@ class AdminSocketClient @Inject constructor(
     }
 
     override fun path() = "ws/admin"
+
+    /**
+     * Demo: a `guard_list` snapshot on connect, then one fresh snapshot per tick. A single
+     * snapshot (rather than one `guard_update` per guard) keeps it to one UI update per tick.
+     */
+    override suspend fun runDemo() {
+        while (true) {
+            _events.emit(AdminSocketEvent.GuardList(demoStore.liveGuards()))
+            delay(DEMO_UPDATE_MS)
+            demoStore.tick()
+        }
+    }
+
+    private companion object {
+        const val DEMO_UPDATE_MS = 3_000L
+    }
 
     override fun onMessage(text: String) {
         val event = parseAdminSocketEvent(wsJson, text) ?: return

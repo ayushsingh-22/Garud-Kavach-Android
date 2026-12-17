@@ -7,6 +7,9 @@ import com.garudkavach.core.network.api.AuthApi
 import com.garudkavach.core.network.api.GuardApi
 import com.garudkavach.core.network.api.ValidateLicenseRequest
 import com.garudkavach.core.network.auth.TokenManager
+import com.garudkavach.core.network.demo.DemoMode
+import com.garudkavach.core.network.demo.DemoStore
+import com.garudkavach.core.network.model.Role
 import com.garudkavach.core.network.model.LoginRequest
 import com.garudkavach.core.network.model.LoginResponse
 import com.garudkavach.core.network.model.RegisterRequest
@@ -23,7 +26,23 @@ class AuthRepository @Inject constructor(
     private val guardApi: GuardApi,
     private val tokenManager: TokenManager,
     private val dispatchers: DispatcherProvider,
+    private val demoStore: DemoStore,
 ) {
+    /**
+     * Starts (or switches to) an offline demo session as [role] — no network call. Refuses to
+     * replace a real signed-in session, so a demo link can never sign a real user out.
+     */
+    fun startDemo(role: Role): Boolean {
+        if (role !in DemoMode.ROLES) return false
+        val current = tokenManager.accessToken
+        if (current != null && !DemoMode.isDemoToken(current)) return false
+        if (current == null) demoStore.reset() // fresh data per demo; keep edits when only switching role
+        tokenManager.saveTokens(DemoMode.accessTokenFor(role), DemoMode.REFRESH_TOKEN)
+        return true
+    }
+
+    val isDemoSession: Boolean get() = DemoMode.isDemoToken(tokenManager.accessToken)
+
     suspend fun login(email: String, password: String): AppResult<LoginResponse> =
         safeApiCall(dispatchers) { authApi.login(LoginRequest(email, password)) }
             .map { response ->
