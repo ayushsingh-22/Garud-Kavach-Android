@@ -15,16 +15,22 @@ Save each screenshot here with **exactly** these file names:
 | `08-customer-new-booking.png` | Customer | Book a Service |
 | `09-customer-my-bookings.png` | Customer | My Bookings |
 
-## Capturing from an emulator or device
+## How these were captured
 
-With the app open on the screen you want, run from the `android/` folder:
+All nine come from the app's built-in **demo mode**, so they show sample data only. They were taken on the `Medium_Phone_API_37.0` emulator in light theme, then resized to 720×1600.
+
+To retake one, open the role with a deep link, go to the screen, and capture it. Run these from the `android/` folder:
 
 ```bash
+adb shell am start -a android.intent.action.VIEW -d "garudkavach://demo/superadmin"   # or manager | hr | finance | customer
 adb exec-out screencap -p > screenshots/01-superadmin-overview.png
 ```
 
-## Tips for a consistent grid
+For a clean status bar (fixed clock, full battery, no notification icons), turn on Android's system UI demo mode first:
 
-- Use the same device/emulator for all nine (e.g. `Medium_Phone_API_37.0`) so every image has the same size.
-- Use the same theme (light) for all, and scroll to the top of each screen.
-- Hide personal data: use test accounts, not real customer or guard details.
+```bash
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930
+adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+```
